@@ -15,7 +15,7 @@ import java.util.Optional;
  * Базовый неизменяемый класс фигуры Омега-шахмат.
  * Конкретные подклассы реализуют собственные правила ходов (полиморфизм).
  */
-public abstract class Piece {
+public abstract sealed class Piece permits King, Queen, Rook, Bishop, Knight, Pawn, Champion, Wizard {
 
     private final Color color;
     private final PieceType type;

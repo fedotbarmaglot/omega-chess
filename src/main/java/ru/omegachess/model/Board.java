@@ -1,6 +1,7 @@
 package ru.omegachess.model;
 
 import ru.omegachess.model.piece.Piece;
+import ru.omegachess.model.piece.PieceFactory;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,12 +17,44 @@ import java.util.TreeMap;
  */
 public class Board {
 
+    private static final PieceType[] BACK_RANK_ORDER = {
+            PieceType.CHAMPION, PieceType.ROOK, PieceType.KNIGHT, PieceType.BISHOP, PieceType.QUEEN,
+            PieceType.KING, PieceType.BISHOP, PieceType.KNIGHT, PieceType.ROOK, PieceType.CHAMPION
+    };
+
     private final Map<Position, Piece> squares = new TreeMap<>();
 
     /**
      * Создаёт пустую доску.
      */
     public Board() {
+    }
+
+    /**
+     * Создаёт доску со стандартной начальной расстановкой Омега-шахмат (44 фигуры, по 22 у каждой стороны).
+     *
+     * @return заполненная стартовая доска
+     */
+    public static Board createInitialBoard() {
+        Board board = new Board();
+
+        // Угловые клетки волшебников
+        board.setPiece(Position.W1, PieceFactory.create(PieceType.WIZARD, Color.WHITE));
+        board.setPiece(Position.W2, PieceFactory.create(PieceType.WIZARD, Color.WHITE));
+        board.setPiece(Position.W4, PieceFactory.create(PieceType.WIZARD, Color.BLACK));
+        board.setPiece(Position.W3, PieceFactory.create(PieceType.WIZARD, Color.BLACK));
+
+        // Задние горизонтали и ряды пешек
+        for (int col = 1; col <= 10; col++) {
+            PieceType type = BACK_RANK_ORDER[col - 1];
+            board.setPiece(Position.of(col, Color.WHITE.backRankRow()), PieceFactory.create(type, Color.WHITE));
+            board.setPiece(Position.of(col, Color.WHITE.pawnStartRow()), PieceFactory.create(PieceType.PAWN, Color.WHITE));
+
+            board.setPiece(Position.of(col, Color.BLACK.backRankRow()), PieceFactory.create(type, Color.BLACK));
+            board.setPiece(Position.of(col, Color.BLACK.pawnStartRow()), PieceFactory.create(PieceType.PAWN, Color.BLACK));
+        }
+
+        return board;
     }
 
     /**
